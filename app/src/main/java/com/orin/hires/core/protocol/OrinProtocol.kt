@@ -423,7 +423,7 @@ object OrinPayloads {
 
     fun decodeBoardInfo(payload: ByteArray): BoardHardwareInfo? {
         if (payload.size < 10) return null
-        val parts = String(payload, Charsets.UTF_8).split("|")
+        val parts = String(payload, Charsets.UTF_8).split("|", limit = 9)
         if (parts.size < 9) return null
         return BoardHardwareInfo(
             s3Fw = parts[0],

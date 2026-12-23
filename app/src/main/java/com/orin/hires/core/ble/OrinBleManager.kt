@@ -363,8 +363,8 @@ class OrinBleManager(
             } else {
                 val droppedAddr = _connectedAddress.value
                 scope.launch {
+                    failPendingOperations()
                     gattMutex.withLock {
-                        failPendingOperations()
                         closeGattLocked()
                     }
                     heartbeatWatchdogJob?.cancel()
@@ -596,7 +596,7 @@ class OrinBleManager(
         pendingDescriptorDone?.complete(false)
         pendingServicesDone?.complete(false)
         pendingMtuDone?.complete(23)
-        pendingAcks.values.forEach { it.cancel() }
+        pendingAcks.values.forEach { it.complete(AckPacket(0, 0, 0xFF)) }
         pendingAcks.clear()
     }
 

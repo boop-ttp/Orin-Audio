@@ -54,6 +54,7 @@ fun FftSpectrumView(
         ) {
             val w = size.width
             val h = size.height
+            if (w <= 1f || h <= 1f) return@Canvas
             // Subtle baseline grid lines
             for (g in 1..3) {
                 val y = h * (g / 4f)
@@ -76,7 +77,8 @@ fun FftSpectrumView(
                 )
             )
             for (i in 0 until count) {
-                val v = bins[i].coerceIn(0.02f, 1f)
+                val rawV = bins[i]
+                val v = if (rawV.isFinite()) rawV.coerceIn(0.02f, 1f) else 0.02f
                 val barH = (h * v).coerceAtLeast(3.dp.toPx())
                 val x = i * (barW + gap)
                 if (rawMode) {
@@ -116,8 +118,8 @@ fun OutputMeterRow(
     modifier: Modifier = Modifier
 ) {
     val colors = OrinTheme.colors
-    val norm = ((levelDbfs + 60f) / 60f).coerceIn(0f, 1f)
-    val holdNorm = ((holdDbfs + 60f) / 60f).coerceIn(0f, 1f)
+    val norm = if (levelDbfs.isFinite()) ((levelDbfs + 60f) / 60f).coerceIn(0f, 1f) else 0f
+    val holdNorm = if (holdDbfs.isFinite()) ((holdDbfs + 60f) / 60f).coerceIn(0f, 1f) else 0f
     val barColor = when {
         levelDbfs >= -1.0f -> colors.danger
         levelDbfs >= -6.0f -> colors.warning
@@ -144,18 +146,23 @@ fun OutputMeterRow(
             Canvas(modifier = Modifier.fillMaxSize()) {
                 val w = size.width
                 val h = size.height
-                drawRoundRect(
-                    color = barColor,
-                    topLeft = Offset.Zero,
-                    size = Size(w * norm, h),
-                    cornerRadius = CornerRadius(h / 2f, h / 2f)
-                )
+                if (w <= 1f || h <= 1f) return@Canvas
+                val fillW = (w * norm).coerceIn(0f, w)
+                if (fillW > 0f) {
+                    drawRoundRect(
+                        color = barColor,
+                        topLeft = Offset.Zero,
+                        size = Size(fillW, h),
+                        cornerRadius = CornerRadius(h / 2f, h / 2f)
+                    )
+                }
                 if (holdNorm > 0.04f) {
-                    val hx = (w * holdNorm).coerceIn(0f, w - 2f)
+                    val markerW = 2.dp.toPx().coerceAtMost(w)
+                    val hx = (w * holdNorm).coerceIn(0f, (w - markerW).coerceAtLeast(0f))
                     drawRect(
                         color = colors.textPrimary.copy(alpha = 0.7f),
                         topLeft = Offset(hx, 0f),
-                        size = Size(2.dp.toPx(), h)
+                        size = Size(markerW, h)
                     )
                 }
             }

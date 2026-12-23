@@ -1,0 +1,98 @@
+name: Build Orin Audio APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Lấy mã nguồn
+        uses: actions/checkout@v4
+
+      - name: Cài đặt JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Cài đặt Android SDK 34
+        shell: bash
+        run: |
+          SDK_DIR="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+          SDKMANAGER="$(command -v sdkmanager || true)"
+          if [ -z "$SDKMANAGER" ]; then
+            for cand in "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" "$SDK_DIR/cmdline-tools/"*/bin/sdkmanager "$SDK_DIR/tools/bin/sdkmanager"; do
+              if [ -x "$cand" ]; then
+                SDKMANAGER="$cand"
+                break
+              fi
+            done
+          fi
+          if [ -z "$SDKMANAGER" ]; then
+            echo "::error::Không tìm thấy sdkmanager trong $SDK_DIR"
+            exit 1
+          fi
+          echo "Dùng sdkmanager: $SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          "$SDKMANAGER" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Cài đặt Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Biên dịch Debug APK
+        shell: bash
+        run: |
+          set -o pipefail
+          if [ -f "./gradlew" ] && [ -f "gradle/wrapper/gradle-wrapper.jar" ]; then
+            chmod +x ./gradlew
+            GRADLE_CMD="./gradlew"
+          else
+            GRADLE_CMD="gradle"
+          fi
+          echo "Dùng lệnh Gradle: $GRADLE_CMD"
+          "$GRADLE_CMD" --version
+          "$GRADLE_CMD" assembleDebug --no-daemon --stacktrace 2>&1 | tee build-debug.log
+
+      - name: Tóm tắt lỗi chi tiết (nếu build thất bại)
+        if: failure()
+        shell: bash
+        run: |
+          if [ -f build-debug.log ]; then
+            {
+              echo "## Chi tiết lỗi Gradle / Kotlin"
+              echo '```text'
+              grep -nE '^(e: |ERROR:|FAILURE:|\* What went wrong:|> Task .* FAILED|Caused by:|Execution failed)' -A 3 build-debug.log | head -n 140 || tail -n 100 build-debug.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "===== TÓM TẮT LỖI BUILD ====="
+            grep -nE '^(e: |ERROR:|FAILURE:|\* What went wrong:|> Task .* FAILED|Caused by:|Execution failed)' -A 3 build-debug.log | head -n 140 || tail -n 100 build-debug.log
+          else
+            echo "Không tạo được file build-debug.log"
+          fi
+
+      - name: Tải log lỗi lên Artifact (nếu thất bại)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: orin-audio-build-log
+          path: build-debug.log
+          if-no-files-found: ignore
+
+      - name: Tải file Orin Audio APK lên Artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Orin-Audio-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error

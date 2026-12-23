@@ -92,8 +92,8 @@ half4 main(float2 fragCoord) {
     float sheenAmt = mix(spec * 0.65, spec * 0.45, isDark);
 
     // Crisp luminous tint shift inside glass thickness
-    half3 lift = mix(half3(0.045, 0.045, 0.05), half3(0.03, 0.03, 0.035), isDark);
-    color = clamp(color + lift * (0.4 + edgeFactor * 0.6) + half3(sheenAmt), 0.0, 1.0);
+    half3 lift = mix(half3(0.045, 0.045, 0.05), half3(0.03, 0.03, 0.035), half(isDark));
+    color = clamp(color + lift * half(0.4 + edgeFactor * 0.6) + half3(half(sheenAmt)), 0.0, 1.0);
 
     return half4(color, cG.a);
 }
@@ -184,6 +184,7 @@ fun LiquidGlassSurface(
     }
 
     Box(
+        propagateMinConstraints = true,
         modifier = modifier
             .shadow(
                 elevation = elevation,
@@ -224,7 +225,6 @@ fun LiquidGlassSurface(
         // Glass material tint + specular rim
         Box(
             modifier = Modifier
-                .matchParentSize()
                 .background(
                     brush = Brush.verticalGradient(
                         listOf(

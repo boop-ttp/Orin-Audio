@@ -66,6 +66,7 @@ class OrinRepository(private val appContext: Context) {
     private fun observeBle() {
         scope.launch {
             ble.phase.collect { phase ->
+                if (phase == BleConnectionPhase.SYNCING) syncPresetsBuffer.clear()
                 _state.update { it.copy(blePhase = phase) }
             }
         }

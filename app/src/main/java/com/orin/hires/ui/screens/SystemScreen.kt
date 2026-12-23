@@ -513,7 +513,7 @@ private fun SystemMainPage(
                                 fontWeight = FontWeight.SemiBold
                             )
                         }
-                        if (state.blePhase == BleConnectionPhase.READY || state.blePhase == BleConnectionPhase.CONNECTING) {
+                        if (state.blePhase == BleConnectionPhase.READY || state.blePhase == BleConnectionPhase.CONNECTING || state.blePhase == BleConnectionPhase.NEGOTIATING || state.blePhase == BleConnectionPhase.SYNCING) {
                             Box(
                                 modifier = Modifier
                                     .weight(0.75f)
@@ -638,7 +638,7 @@ private fun SystemMainPage(
 
         // Wi-Fi OTA Sheet
         if (showOtaSheet) {
-            var url by remember(state.otaEndpoint) { mutableStateOf(state.otaEndpoint) }
+            var url by remember(showOtaSheet) { mutableStateOf(state.otaEndpoint) }
             GlassPopoverOverlay(onDismiss = { if (!state.otaInProgress) showOtaSheet = false }) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text("Cập nhật Wi-Fi OTA", color = colors.textPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
