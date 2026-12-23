@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "OrinHiRes"
+rootProject.name = "OrinAudio"
 include(":app")

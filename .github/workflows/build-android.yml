@@ -1,9 +1,12 @@
-name: Build ORIN HI-RES APK
+name: Build Orin Audio APK
 
 on:
   push:
     branches: [ "main" ]
   workflow_dispatch:
+
+env:
+  GITHUB_REPO: boop-ttp/Orin-Audio
 
 jobs:
   build:
@@ -19,27 +22,85 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Setup Android SDK & packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
 
-      - name: Install Android SDK platform 34
-        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+          SDKMANAGER=""
+          for candidate in \
+            "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
+            "$SDK_ROOT/cmdline-tools/"*/bin/sdkmanager; do
+            if [ -x "$candidate" ]; then
+              SDKMANAGER="$candidate"
+              break
+            fi
+          done
+
+          if [ -z "$SDKMANAGER" ]; then
+            echo "sdkmanager not found, installing command-line tools..."
+            mkdir -p "$SDK_ROOT/cmdline-tools"
+            TMP_ZIP="/tmp/cmdline-tools.zip"
+            curl -fsSL "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" -o "$TMP_ZIP"
+            unzip -q "$TMP_ZIP" -d "$SDK_ROOT/cmdline-tools"
+            mv "$SDK_ROOT/cmdline-tools/cmdline-tools" "$SDK_ROOT/cmdline-tools/latest"
+            rm -f "$TMP_ZIP"
+            SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          fi
+
+          echo "Using sdkmanager: $SDKMANAGER"
+
+          set +o pipefail
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses > /dev/null 2>&1 || true
+          set -o pipefail
+
+          MISSING=()
+          [ -d "$SDK_ROOT/platform-tools" ] || MISSING+=("platform-tools")
+          [ -d "$SDK_ROOT/platforms/android-34" ] || MISSING+=("platforms;android-34")
+          [ -d "$SDK_ROOT/build-tools/34.0.0" ] || MISSING+=("build-tools;34.0.0")
+
+          if [ ${#MISSING[@]} -gt 0 ]; then
+            echo "Installing missing SDK packages: ${MISSING[*]}"
+            "$SDKMANAGER" --sdk_root="$SDK_ROOT" "${MISSING[@]}"
+          else
+            echo "All required Android SDK packages are already installed."
+          fi
+
+          echo "sdk.dir=$SDK_ROOT" > local.properties
 
       - name: Setup Gradle 8.7
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.7"
 
+      - name: Verify Gradle version
+        run: gradle --version
+
       - name: Run unit tests
-        run: gradle testDebugUnitTest --no-daemon
+        run: gradle testDebugUnitTest --no-daemon --stacktrace
 
       - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - name: Package full updated source ZIP
+        run: git archive --format=zip --output="${{ runner.temp }}/Orin-Audio-source.zip" HEAD
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: orin-hires-debug-apk
+          name: Orin-Audio-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload full source ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Orin-Audio-source-zip
+          path: ${{ runner.temp }}/Orin-Audio-source.zip
           if-no-files-found: error
           retention-days: 30

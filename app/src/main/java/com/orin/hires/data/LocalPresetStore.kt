@@ -49,7 +49,7 @@ class LocalPresetStore(context: Context) {
 
     fun encodePresetsJson(presets: List<PresetRecord>): String {
         val root = JSONObject()
-        root.put("app", "ORIN HI-RES")
+        root.put("app", "Orin Audio")
         root.put("schema", 1)
         val arr = JSONArray()
         for (p in presets) {

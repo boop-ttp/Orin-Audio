@@ -455,7 +455,7 @@ class OrinBleManager(
 
         val service = gattRef.getService(serviceUuid)
         if (service == null) {
-            _lastError.value = "Thiết bị này không có Service ORIN HI-RES."
+            _lastError.value = "Thiết bị này không có Service Orin Audio."
             disconnect()
             return
         }

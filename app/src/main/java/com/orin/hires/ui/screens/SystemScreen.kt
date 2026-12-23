@@ -340,7 +340,7 @@ private fun SystemMainPage(
                             subtitle = when {
                                 state.blePhase == BleConnectionPhase.READY -> "${state.bleName ?: "ORIN-CTRL"} · ${state.bleAddress.orEmpty()}"
                                 !state.savedMac.isNullOrBlank() -> "MAC đã lưu: ${state.savedMac}"
-                                else -> "Quét theo Service UUID ORIN HI-RES"
+                                else -> "Quét theo Service UUID Orin Audio"
                             },
                             icon = OrinIconType.BLUETOOTH,
                             badgeText = if (state.blePhase == BleConnectionPhase.READY) "READY" else null,
@@ -453,7 +453,7 @@ private fun SystemMainPage(
             // Minimalist footer matching reference video
             item {
                 Text(
-                    text = "ORIN HI-RES  App v${BuildConfig.VERSION_NAME} · S3 ${state.boardInfo.s3Fw} · WROOM ${state.boardInfo.wroomFw}",
+                    text = "Orin Audio  App v${BuildConfig.VERSION_NAME} · S3 ${state.boardInfo.s3Fw} · WROOM ${state.boardInfo.wroomFw}",
                     color = colors.textTertiary,
                     fontSize = 11.5.sp,
                     modifier = Modifier.padding(start = 6.dp, top = 4.dp)
@@ -554,7 +554,7 @@ private fun SystemMainPage(
                         }
                     } else {
                         Text(
-                            "Giữ mạch S3 đang cấp nguồn. Lọc ưu tiên Service UUID ORIN HI-RES.",
+                            "Giữ mạch S3 đang cấp nguồn. Lọc ưu tiên Service UUID Orin Audio.",
                             color = colors.textSecondary,
                             fontSize = 12.sp
                         )
@@ -601,7 +601,7 @@ private fun SystemMainPage(
                         color = colors.textSecondary,
                         fontSize = 12.5.sp
                     )
-                    GlassTextInput(value = text, onValueChange = { text = it }, placeholder = if (isAudio) "ORIN HI-RES" else "ORIN-CTRL")
+                    GlassTextInput(value = text, onValueChange = { text = it }, placeholder = if (isAudio) "Orin Audio" else "ORIN-CTRL")
                     Text(
                         text = "$byteLen / ${OrinProtocol.MAX_BT_NAME_BYTES} byte UTF-8",
                         color = if (byteLen > OrinProtocol.MAX_BT_NAME_BYTES) colors.danger else colors.textSecondary,

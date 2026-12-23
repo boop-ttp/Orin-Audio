@@ -54,7 +54,7 @@ class OrinProtocolTest {
 
     @Test
     fun bluetoothNameTrimmedToMax24Utf8Bytes() {
-        val bytes = OrinPayloads.trimUtf8("ORIN HI-RES PHÒNG KHÁCH VIP 2026")
+        val bytes = OrinPayloads.trimUtf8("Orin Audio PHÒNG KHÁCH VIP 2026")
         assertTrue(bytes.size <= OrinProtocol.MAX_BT_NAME_BYTES)
     }
 

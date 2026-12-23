@@ -245,7 +245,7 @@ private fun OrinRootApp(repository: OrinRepository) {
                             onSaveNew = repository::saveCurrentAsPreset,
                             onRename = repository::renamePreset,
                             onDelete = repository::deletePreset,
-                            onExportBackup = { exportLauncher.launch("orin-hires-presets.json") },
+                            onExportBackup = { exportLauncher.launch("orin-audio-presets.json") },
                             onImportBackup = { importLauncher.launch(arrayOf("application/json", "text/plain")) }
                         )
                         OrinTab.SYSTEM -> SystemScreen(

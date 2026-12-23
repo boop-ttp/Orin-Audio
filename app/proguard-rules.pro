@@ -1,1 +1,1 @@
-# ORIN HI-RES proguard rules (release minification currently disabled)
+# Orin Audio proguard rules (release minification currently disabled)

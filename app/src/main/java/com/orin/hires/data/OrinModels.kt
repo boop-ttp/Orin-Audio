@@ -86,7 +86,7 @@ data class OrinUiState(
     val boardInfo: BoardHardwareInfo = BoardHardwareInfo(
         s3Fw = "—",
         wroomFw = "—",
-        audioBtName = "ORIN HI-RES",
+        audioBtName = "Orin Audio",
         bleCtrlName = "ORIN-CTRL",
         s3Chip = "ESP32-S3-N16R8",
         flashMb = 16,

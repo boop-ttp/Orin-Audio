@@ -1,6 +1,6 @@
-# ORIN HI-RES (Android App)
+# Orin Audio (Android App)
 
-Ứng dụng điều khiển loa DIY **ORIN HI-RES** (ESP32-WROOM Bluetooth Audio + ESP32-S3-N16R8 DSP + DAC PCM5102A).
+Ứng dụng điều khiển loa DIY **Orin Audio** (ESP32-WROOM Bluetooth Audio + ESP32-S3-N16R8 DSP + DAC PCM5102A).
 
 ## Điểm nổi bật
 - Giao diện **Liquid Glass** (AGSL `RuntimeShader` + backdrop `GraphicsLayer` trên Android 13+, tự fallback mượt trên Android 8–12).
@@ -33,4 +33,4 @@ mkdir -p ~/orin-hires && unzip -o ~/storage/downloads/orin-hires-android.zip -d 
 cd ~/orin-hires
 bash push-to-github.sh
 ```
-4. Vào GitHub → tab **Actions** → chọn workflow **Build ORIN HI-RES APK** → chờ tích xanh → tải artifact **`orin-hires-debug-apk`**.
+4. Vào GitHub → tab **Actions** → chọn workflow **Build Orin Audio APK** → chờ tích xanh → tải artifact **`orin-hires-debug-apk`**.
