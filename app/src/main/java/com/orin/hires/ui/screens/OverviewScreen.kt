@@ -175,12 +175,12 @@ fun OverviewScreen(
                     .horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                GlassChip("Raw Mode", state.rawMode) { onToggleRaw(!state.rawMode) }
-                GlassChip("Cắt bass", state.effects.hpfEnabled) { onToggleHpf(!state.effects.hpfEnabled) }
-                GlassChip("Bù bass", state.effects.loudnessEnabled) { onToggleLoudness(!state.effects.loudnessEnabled) }
-                GlassChip("Không gian", state.effects.widenerEnabled) { onToggleWidener(!state.effects.widenerEnabled) }
-                GlassChip("Tạo vang", state.effects.reverbEnabled) { onToggleReverb(!state.effects.reverbEnabled) }
-                GlassChip("Limiter", state.effects.limiterEnabled) { onToggleLimiter(!state.effects.limiterEnabled) }
+                GlassChip("Raw Mode", state.rawMode, onClick = { onToggleRaw(!state.rawMode) })
+                GlassChip("Cắt bass", state.effects.hpfEnabled, onClick = { onToggleHpf(!state.effects.hpfEnabled) })
+                GlassChip("Bù bass", state.effects.loudnessEnabled, onClick = { onToggleLoudness(!state.effects.loudnessEnabled) })
+                GlassChip("Không gian", state.effects.widenerEnabled, onClick = { onToggleWidener(!state.effects.widenerEnabled) })
+                GlassChip("Tạo vang", state.effects.reverbEnabled, onClick = { onToggleReverb(!state.effects.reverbEnabled) })
+                GlassChip("Limiter", state.effects.limiterEnabled, onClick = { onToggleLimiter(!state.effects.limiterEnabled) })
             }
         }
 
